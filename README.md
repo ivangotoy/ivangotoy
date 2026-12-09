@@ -13,5 +13,3 @@ Self-hosted AI stack: llama-server (Vulkan/RDNA4) · llama.cpp · Qwen3.5-9B-UD-
 📍 Bulgaria, EU — open to remote roles
 
 🔗 [linkedin.com/in/ivan-angelov-linux-devops-sofia](https://linkedin.com/in/ivan-angelov-linux-devops-sofia)
-
-📊 [Live Grafana dashboards](https://digtvbg.com:3000/dashboards)
