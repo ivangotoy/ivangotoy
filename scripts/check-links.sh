@@ -2,8 +2,8 @@
 # check-links.sh: check every http(s) link in Markdown files.
 # Usage: scripts/check-links.sh [FILE...]   (default: README.md SECURITY.md)
 # Prints "<http code> <file> <url>" per link and a summary line. Exit 0 when
-# every link answers 2xx after redirects, 1 when one does not, 2 on usage
-# errors. Needs curl; CHECK_LINKS_TIMEOUT sets the per-link timeout (s, 20).
+# every link answers 2xx after redirects, 1 when one does not, 2 on usage or
+# read errors. Needs curl; CHECK_LINKS_TIMEOUT sets the per-link timeout (s, 20).
 set -u
 set -f
 case "${1:-}" in
@@ -26,7 +26,16 @@ command -v curl >/dev/null 2>&1 || {
 n=0
 bad=0
 for f do
-	urls=$(grep -oE 'https?://[^][()<>"[:space:]`]+' "$f" | sed 's/[.,;:!]*$//' | sort -u)
+	# grep exits 1 when a file has no link; 2 means it could not be read.
+	found=$(grep -oE 'https?://[^][()<>"[:space:]`]+' -- "$f")
+	case $? in
+	0 | 1) ;;
+	*)
+		echo "check-links: cannot read: $f" >&2
+		exit 2
+		;;
+	esac
+	urls=$(printf '%s\n' "$found" | sed 's/[.,;:!]*$//' | sort -u)
 	for u in $urls; do
 		code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time "${CHECK_LINKS_TIMEOUT:-20}" "$u") || true
 		[ -n "$code" ] || code=000

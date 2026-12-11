@@ -70,7 +70,21 @@ if [ "$rc" = 0 ] && printf '%s\n' "$out" | grep -q '^200 README\.md https://' &&
 	! printf '%s\n' "$out" | grep -q '^000 '; then ok "default files README.md and SECURITY.md are read"; else nok "default files" "rc=$rc $out"; fi
 
 run --help
-if [ "$rc" = 0 ] && printf '%s\n' "$out" | grep -q '^Usage: scripts/check-links.sh'; then ok "--help"; else nok "--help" "rc=$rc $out"; fi
+if [ "$rc" = 0 ] && printf '%s\n' "$out" | grep -q '^Usage: scripts/check-links.sh' &&
+	printf '%s\n' "$out" | grep -q 'read errors'; then ok "--help"; else nok "--help" "rc=$rc $out"; fi
+
+printf '%s\n' 'https://example.com/dead/one' >"$w/docs/-n.md"
+run -n.md
+if [ "$rc" = 1 ] && printf '%s\n' "$out" | grep -qx '404 -n.md https://example.com/dead/one'; then ok "file name starting with -: its links are checked"; else nok "dash file name" "rc=$rc $out"; fi
+
+if [ "$(id -u)" = 0 ]; then
+	ok "# SKIP unreadable file (root reads every file)"
+else
+	printf '%s\n' 'https://example.com/dead/two' >"$w/docs/locked.md"
+	chmod 000 "$w/docs/locked.md"
+	run locked.md
+	if [ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'cannot read: locked.md'; then ok "unreadable file: rc 2"; else nok "unreadable file" "rc=$rc $out"; fi
+fi
 
 printf '%s\n' 'https://example.com/down/x' >"$w/docs/down.md"
 run down.md
