@@ -23,6 +23,13 @@ command -v curl >/dev/null 2>&1 || {
 	echo "check-links: curl not found" >&2
 	exit 2
 }
+timeout=${CHECK_LINKS_TIMEOUT:-20}
+case $timeout in
+*[!0-9.]* | *.*.* | .)
+	echo "check-links: CHECK_LINKS_TIMEOUT is not a number of seconds: $timeout" >&2
+	exit 2
+	;;
+esac
 n=0
 bad=0
 for f do
@@ -37,7 +44,7 @@ for f do
 	esac
 	urls=$(printf '%s\n' "$found" | sed 's/[.,;:!]*$//' | sort -u)
 	for u in $urls; do
-		code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time "${CHECK_LINKS_TIMEOUT:-20}" "$u") || true
+		code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time "$timeout" "$u") || true
 		[ -n "$code" ] || code=000
 		echo "$code $f $u"
 		n=$((n + 1))

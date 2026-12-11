@@ -12,7 +12,12 @@ trap 'chmod -R u+rwX "$w"; rm -rf "$w"' EXIT
 mkdir "$w/bin" "$w/docs" "$w/nocurl"
 cat >"$w/bin/curl" <<'EOF'
 #!/bin/sh
-for a do u=$a; done
+prev=
+for a do
+	[ "$prev" != --max-time ] || printf '%s\n' "$a" >"${CURL_LOG%/*}/curl.args"
+	prev=$a
+	u=$a
+done
 printf '%s\n' "$u" >>"$CURL_LOG"
 case $u in
 *example.com/dead/*) printf 404 ;;
@@ -94,6 +99,18 @@ if [ "$rc" = 1 ] && printf '%s\n' "$out" | grep -qx '000 down.md https://example
 out=$(cd "$w/docs" && PATH="$w/nocurl" "$SH" "$CHECK" good.md 2>&1)
 rc=$?
 if [ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'curl not found'; then ok "curl missing: rc 2"; else nok "curl missing" "rc=$rc $out"; fi
+
+printf '%s\n' 'https://example.com/a' >"$w/docs/one.md"
+for v in abc 1.2.3 -5; do
+	: >"$CURL_LOG"
+	out=$(cd "$w/docs" && CHECK_LINKS_TIMEOUT=$v "$SH" "$CHECK" one.md 2>&1)
+	rc=$?
+	if [ "$rc" = 2 ] && [ ! -s "$CURL_LOG" ] && printf '%s\n' "$out" | grep -q 'CHECK_LINKS_TIMEOUT'; then ok "timeout $v: rc 2, no link checked"; else nok "timeout $v" "rc=$rc $out"; fi
+done
+: >"$CURL_LOG"
+out=$(cd "$w/docs" && CHECK_LINKS_TIMEOUT=2.5 "$SH" "$CHECK" one.md 2>&1)
+rc=$?
+if [ "$rc" = 0 ] && grep -qx -- '2.5' "$w/curl.args"; then ok "timeout 2.5 passed to curl"; else nok "timeout 2.5" "rc=$rc $out"; fi
 
 echo "1..$t"
 [ "$fails" = 0 ]
