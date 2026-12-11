@@ -1,7 +1,7 @@
 #!/bin/sh
 # Offline tests for scripts/check-links.sh: curl is replaced by a stub that
-# answers 404 for URLs containing "dead", no code (curl failure) for URLs
-# containing "down" and 200 for all others.
+# answers 404 for example.com/dead/ URLs, no code (curl failure) for
+# example.com/down/ URLs and 200 for all others.
 # Usage: sh tests/check-links.test.sh   (CHECK_LINKS_SH overrides the script)
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -15,8 +15,8 @@ cat >"$w/bin/curl" <<'EOF'
 for a do u=$a; done
 printf '%s\n' "$u" >>"$CURL_LOG"
 case $u in
-*dead*) printf 404 ;;
-*down*) exit 7 ;;
+*example.com/dead/*) printf 404 ;;
+*example.com/down/*) exit 7 ;;
 *) printf 200 ;;
 esac
 EOF
