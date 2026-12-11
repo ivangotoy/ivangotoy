@@ -6,8 +6,8 @@ Focus areas: vulnerability analysis and remediation, software supply-chain integ
 
 ## Vulnerability analysis and remediation
 
-- **3proxy mbedTLS: stack out-of-bounds write and certificate-cache collisions.** Fixed certificate-cache path handling that could write past a stack buffer or truncate names so different certificates shared a cache file. Added boundary and cache-read/write regression checks. [Commit `486112d9`](https://git.digtvbg.com/ivangotoy/modemfeed-rm520n/commit/486112d90d08c6ea1f2e63569838bead183262c0)
-- **3proxy mbedTLS: predictable random stream after seed failure.** Changed initialization to record DRBG seed success and refuse TLS connections when seeding failed, instead of continuing with a predictable stream for TLS sessions and certificate signatures. [Commit `b22d4a00`](https://git.digtvbg.com/ivangotoy/modemfeed-rm520n/commit/b22d4a005154586be143169faf99e60c272d7249)
+- **3proxy mbedTLS: stack out-of-bounds write and certificate-cache collisions.** Fixed certificate-cache path handling that could write past a stack buffer or truncate names so different certificates shared a cache file. Added boundary and cache-read/write regression checks. [Commit `3d0e7cf7`](https://git.digtvbg.com/ivangotoy/modemfeed-rm520n/commit/3d0e7cf79621b0e40ce857420bad4934a0c04187)
+- **3proxy mbedTLS: predictable random stream after seed failure.** Changed initialization to record DRBG seed success and refuse TLS connections when seeding failed, instead of continuing with a predictable stream for TLS sessions and certificate signatures. [Commit `2d36f5c5`](https://git.digtvbg.com/ivangotoy/modemfeed-rm520n/commit/2d36f5c55b77075c67e5a5ba3adf866494484e51)
 
 Both 3proxy mbedTLS defects were reported to the upstream package feed on 2026-12-09: [koshev-msk/modemfeed issue #72](https://github.com/koshev-msk/modemfeed/issues/72) (open, awaiting maintainer response).
 
